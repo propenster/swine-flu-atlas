@@ -111,7 +111,7 @@ export default function FluAtlasDashboard() {
   return (
     <div className="h-screen flex flex-col bg-[#f6f8fb] text-slate-900">
       {/* Top Navigation Bar */}
-      <header className="h-14 bg-slate-900 text-slate-100 px-5 border-b border-slate-800 flex items-center justify-between gap-4 shrink-0">
+      <header className="h-16 bg-slate-900 text-slate-100 px-5 border-b border-slate-800 flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <a
             href="https://propenster.me"
@@ -142,7 +142,7 @@ export default function FluAtlasDashboard() {
             value={selectedState}
             onChange={(e) => setSelectedState(e.target.value)}
             aria-label="Select US State"
-            className="bg-slate-800 text-slate-100 border border-slate-700 hover:border-sky-400 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none cursor-pointer"
+            className="bg-slate-800 text-slate-100 border border-slate-700 hover:border-sky-400 rounded-lg px-3.5 py-2 text-sm font-semibold outline-none cursor-pointer"
           >
             {availableStates.map((st) => (
               <option key={st} value={st}>
@@ -159,7 +159,7 @@ export default function FluAtlasDashboard() {
                   key={s}
                   disabled={!enabled}
                   onClick={() => setSubtype(s)}
-                  className={`px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-md text-sm font-bold transition-colors cursor-pointer ${
                     subtype === s
                       ? "bg-blue-600 text-white"
                       : enabled
@@ -175,14 +175,14 @@ export default function FluAtlasDashboard() {
 
           <button
             onClick={copyShareLink}
-            className="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 hover:border-sky-400 border border-slate-700 text-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 hover:border-sky-400 border border-slate-700 text-slate-200 rounded-lg px-3.5 py-2 text-sm font-semibold cursor-pointer"
           >
             {copied ? "Copied ✓" : "Share Link"}
           </button>
 
           <button
             onClick={() => setChatOpen((o) => !o)}
-            className="bg-gradient-to-r from-sky-400 to-emerald-400 hover:brightness-105 text-slate-950 font-bold rounded-lg px-3 py-1.5 text-xs cursor-pointer"
+            className="bg-gradient-to-r from-sky-400 to-emerald-400 hover:brightness-105 text-slate-950 font-bold rounded-lg px-3.5 py-2 text-sm cursor-pointer"
           >
             {chatOpen ? "Hide SPMS AI" : "Ask SPMS AI"}
           </button>
@@ -199,10 +199,10 @@ export default function FluAtlasDashboard() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
             <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-2xs">
               <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Genomes
+                Sequences
               </div>
               <div className="text-base font-bold mt-0.5">
-                {analytics ? `${analytics.totalGenomes.toLocaleString()} Genomes` : "…"}
+                {analytics ? `${analytics.totalGenomes.toLocaleString()} Sequences` : "…"}
               </div>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-2xs">

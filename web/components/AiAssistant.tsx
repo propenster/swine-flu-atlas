@@ -37,7 +37,7 @@ export default function AiAssistant({
     const top = analytics.clades[0];
     const second = analytics.clades[1];
     const intro = top
-      ? `Loaded **${analytics.totalGenomes} ${analytics.state} ${analytics.subtype}** HA genomes (${analytics.dateSpan}). **${top.clade}** leads at **${top.pct.toFixed(1)}%** (${top.n}/${analytics.totalGenomes}, 95% CI ${(top.ci95[0] * 100).toFixed(1)}–${(top.ci95[1] * 100).toFixed(1)}%)${
+      ? `Loaded **${analytics.totalGenomes} ${analytics.state} ${analytics.subtype}** HA sequences (${analytics.dateSpan}). **${top.clade}** leads at **${top.pct.toFixed(1)}%** (${top.n}/${analytics.totalGenomes}, 95% CI ${(top.ci95[0] * 100).toFixed(1)}–${(top.ci95[1] * 100).toFixed(1)}%)${
           second ? `, followed by **${second.clade}** at ${second.pct.toFixed(1)}% (${second.n})` : ""
         }. Ask me anything about clade shifts, lineages, divergence, or click any tip on the tree.`
       : `Loaded ${analytics.state} ${analytics.subtype}. Ask a question about this tree.`;

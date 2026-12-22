@@ -74,12 +74,12 @@ function localFallbackAnswer(req: ChatRequest): string {
   if (req.focusedTip) {
     const t = req.focusedTip;
     const c = a.clades.find((x) => x.clade === t.clade);
-    return `${t.strain} (${t.accession}) was collected on ${t.date} in ${a.state} and classified by octoFLU into clade ${t.clade} (lineage ${t.lineage}), which accounts for ${c ? `${c.pct.toFixed(1)}% (${c.n}/${a.totalGenomes})` : "this subset"} of ${a.state} ${a.subtype} genomes. Its root-to-tip divergence is ${t.div.toFixed(5)} substitutions/site.`;
+    return `${t.strain} (${t.accession}) was collected on ${t.date} in ${a.state} and classified by octoFLU into clade ${t.clade} (lineage ${t.lineage}), which accounts for ${c ? `${c.pct.toFixed(1)}% (${c.n}/${a.totalGenomes})` : "this subset"} of ${a.state} ${a.subtype} sequences. Its root-to-tip divergence is ${t.div.toFixed(5)} substitutions/site.`;
   }
   const top = a.clades[0];
   const second = a.clades[1];
-  if (!top) return `No ${a.subtype} genomes are loaded for ${a.state}.`;
-  return `Across ${a.totalGenomes} ${a.state} ${a.subtype} genomes (${a.dateSpan}), clade ${top.clade} is dominant at ${top.pct.toFixed(1)}% (${top.n}/${a.totalGenomes}, 95% Wilson CI ${(top.ci95[0] * 100).toFixed(1)}–${(top.ci95[1] * 100).toFixed(1)}%)${second ? `, followed by ${second.clade} at ${second.pct.toFixed(1)}% (${second.n}/${a.totalGenomes})` : ""}.`;
+  if (!top) return `No ${a.subtype} sequences are loaded for ${a.state}.`;
+  return `Across ${a.totalGenomes} ${a.state} ${a.subtype} sequences (${a.dateSpan}), clade ${top.clade} is dominant at ${top.pct.toFixed(1)}% (${top.n}/${a.totalGenomes}, 95% Wilson CI ${(top.ci95[0] * 100).toFixed(1)}–${(top.ci95[1] * 100).toFixed(1)}%)${second ? `, followed by ${second.clade} at ${second.pct.toFixed(1)}% (${second.n}/${a.totalGenomes})` : ""}.`;
 }
 
 const DAILY_LIMIT = Number(process.env.FLU_ATLAS_DAILY_LIMIT ?? "20");
