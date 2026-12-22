@@ -185,8 +185,23 @@ export default function PhyloTree({
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.14 : 0.88;
-    setZoom((z) => Math.max(0.5, Math.min(8, z * factor)));
+    const rect = viewportRef.current?.getBoundingClientRect();
+    // Smooth, gentle delta-proportional zoom (works cleanly on both mouse wheel and trackpad)
+    const clamped = Math.max(-120, Math.min(120, e.deltaY));
+    const factor = Math.exp(-clamped * 0.0014);
+    setZoom((prevZoom) => {
+      const nextZoom = Math.max(0.5, Math.min(12, prevZoom * factor));
+      if (rect) {
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const ratio = nextZoom / prevZoom;
+        setPan((p) => ({
+          x: mx - (mx - p.x) * ratio,
+          y: my - (my - p.y) * ratio,
+        }));
+      }
+      return nextZoom;
+    });
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -370,13 +385,13 @@ export default function PhyloTree({
           </div>
           <div className="grid grid-cols-2 gap-1">
             <button
-              onClick={() => setZoom((z) => Math.min(8, z * 1.25))}
+              onClick={() => setZoom((z) => Math.min(12, z * 1.15))}
               className="border border-slate-200 rounded-md py-1 font-bold hover:bg-slate-100 cursor-pointer"
             >
               +
             </button>
             <button
-              onClick={() => setZoom((z) => Math.max(0.5, z * 0.8))}
+              onClick={() => setZoom((z) => Math.max(0.5, z * 0.87))}
               className="border border-slate-200 rounded-md py-1 font-bold hover:bg-slate-100 cursor-pointer"
             >
               −
