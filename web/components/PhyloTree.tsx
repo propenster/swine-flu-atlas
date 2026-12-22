@@ -12,6 +12,7 @@ import {
 
 type LayoutMode = "rect" | "cladogram" | "radial";
 type ColorMode = "clade" | "lineage" | "year" | "month" | "confidence";
+type TipStyle = "dots" | "strain" | "accession";
 
 type Props = {
   tree: ParsedTree;
@@ -48,6 +49,7 @@ export default function PhyloTree({
   const [size, setSize] = useState({ w: 920, h: 520 });
   const [layout, setLayout] = useState<LayoutMode>("rect");
   const [colorBy, setColorBy] = useState<ColorMode>("clade");
+  const [tipStyle, setTipStyle] = useState<TipStyle>("dots");
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [zoom, setZoom] = useState(1);
@@ -219,7 +221,7 @@ export default function PhyloTree({
   const W = size.w;
   const H = size.h;
   const padL = 165;
-  const padR = 40;
+  const padR = tipStyle === "strain" ? 210 : tipStyle === "accession" ? 95 : 40;
   const padT = 20;
   const padB = 44;
   const plotW = Math.max(200, W - padL - padR);
@@ -352,6 +354,20 @@ export default function PhyloTree({
               <option value="confidence">Confidence</option>
             </select>
           </div>
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Tip Style
+            </label>
+            <select
+              value={tipStyle}
+              onChange={(e) => setTipStyle(e.target.value as TipStyle)}
+              className="w-full border border-slate-200 rounded-md px-1.5 py-1 text-xs font-semibold bg-white"
+            >
+              <option value="dots">Dots</option>
+              <option value="strain">Strain Labels</option>
+              <option value="accession">Accessions</option>
+            </select>
+          </div>
           <div className="grid grid-cols-2 gap-1">
             <button
               onClick={() => setZoom((z) => Math.min(8, z * 1.25))}
@@ -412,25 +428,51 @@ export default function PhyloTree({
                 {tree.leaves.map((l) => {
                   const a = angleOf(l.yIdx);
                   const r = radOf(l.div);
+                  const lx = cx + r * Math.cos(a);
+                  const ly = cy + r * Math.sin(a);
                   const hit = isMatch(l);
+                  const deg = (a * 180) / Math.PI;
+                  const flip = deg > 90 || deg < -90;
+                  const labelText = tipStyle === "accession" ? l.accession : l.strain;
+                  const labelSize = leafCount > 250 ? 6.5 : leafCount > 120 ? 8 : 9.5;
                   return (
-                    <circle
+                    <g
                       key={l.id}
-                      cx={cx + r * Math.cos(a)}
-                      cy={cy + r * Math.sin(a)}
-                      r={hit ? (q ? tipRadius + 1.2 : tipRadius) : Math.max(1.8, tipRadius - 1.2)}
-                      fill={colorOf(l)}
-                      stroke="#fff"
-                      strokeWidth={0.9}
-                      opacity={hit ? 1 : 0.16}
                       className="cursor-pointer"
+                      opacity={hit ? 1 : 0.16}
                       onMouseMove={(e) => setHoverTip({ tip: l, x: e.clientX, y: e.clientY })}
                       onMouseLeave={() => setHoverTip(null)}
                       onClick={(e) => {
                         e.stopPropagation();
                         onClickTip(l);
                       }}
-                    />
+                    >
+                      {tipStyle === "dots" ? (
+                        <circle
+                          cx={lx}
+                          cy={ly}
+                          r={hit ? (q ? tipRadius + 1.2 : tipRadius) : Math.max(1.8, tipRadius - 1.2)}
+                          fill={colorOf(l)}
+                          stroke="#fff"
+                          strokeWidth={0.9}
+                        />
+                      ) : (
+                        <text
+                          x={lx}
+                          y={ly}
+                          dx={flip ? -4 : 4}
+                          dy="0.32em"
+                          fontSize={labelSize}
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                          fontWeight={hit && q ? 700 : 500}
+                          fill={colorOf(l)}
+                          textAnchor={flip ? "end" : "start"}
+                          transform={`rotate(${flip ? deg + 180 : deg}, ${lx}, ${ly})`}
+                        >
+                          {labelText}
+                        </text>
+                      )}
+                    </g>
                   );
                 })}
               </>
@@ -472,24 +514,45 @@ export default function PhyloTree({
 
                 {tree.leaves.map((l) => {
                   const hit = isMatch(l);
+                  const lx = xOf(l);
+                  const ly = yOf(l.yIdx);
+                  const labelText = tipStyle === "accession" ? l.accession : l.strain;
+                  const labelSize = leafCount > 350 ? 6 : leafCount > 180 ? 7.5 : 9.5;
                   return (
-                    <circle
+                    <g
                       key={l.id}
-                      cx={xOf(l)}
-                      cy={yOf(l.yIdx)}
-                      r={hit ? (q ? tipRadius + 1.2 : tipRadius) : Math.max(1.8, tipRadius - 1.2)}
-                      fill={colorOf(l)}
-                      stroke="#ffffff"
-                      strokeWidth={0.9}
-                      opacity={hit ? 1 : 0.16}
                       className="cursor-pointer"
+                      opacity={hit ? 1 : 0.16}
                       onMouseMove={(e) => setHoverTip({ tip: l, x: e.clientX, y: e.clientY })}
                       onMouseLeave={() => setHoverTip(null)}
                       onClick={(e) => {
                         e.stopPropagation();
                         onClickTip(l);
                       }}
-                    />
+                    >
+                      {tipStyle === "dots" ? (
+                        <circle
+                          cx={lx}
+                          cy={ly}
+                          r={hit ? (q ? tipRadius + 1.2 : tipRadius) : Math.max(1.8, tipRadius - 1.2)}
+                          fill={colorOf(l)}
+                          stroke="#ffffff"
+                          strokeWidth={0.9}
+                        />
+                      ) : (
+                        <text
+                          x={lx + 4}
+                          y={ly}
+                          dy="0.32em"
+                          fontSize={labelSize}
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                          fontWeight={hit && q ? 700 : 500}
+                          fill={colorOf(l)}
+                        >
+                          {labelText}
+                        </text>
+                      )}
+                    </g>
                   );
                 })}
               </>
